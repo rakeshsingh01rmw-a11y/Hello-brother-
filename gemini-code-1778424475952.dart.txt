@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'InstaClone',
+      theme: ThemeData.dark(), // इंस्टाग्राम डार्क मोड थीम
+      home: const FeedScreen(),
+    );
+  }
+}
+
+class FeedScreen extends StatelessWidget {
+  const FeedScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // डमी पोस्ट डेटा (बैकएंड जुड़ने के बाद यह Firebase से आएगा)
+    final List<Map<String, String>> posts = [
+      {
+        'username': 'blaxyff66',
+        'userImage': 'https://picsum.photos/100',
+        'postImage': 'https://picsum.photos/600/600',
+        'caption': 'Gaming mode on! 🔥🎮 #freefire #gaming',
+      },
+      {
+        'username': 'sidharth_gamer',
+        'userImage': 'https://picsum.photos/101',
+        'postImage': 'https://picsum.photos/600/601',
+        'caption': 'New setup vibes. 💻⚡',
+      },
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Instagram',
+          style: TextStyle(
+            fontFamily: 'Billabong', // कस्टम फॉन्ट के लिए
+            fontSize: 28,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add_box_outlined),
+            onPressed: () {}, // अपलोड स्क्रीन पर जाने के लिए
+          ),
+          IconButton(
+            icon: const Icon(Icons.chat_outlined),
+            onPressed: () {}, // मैसेजेस के लिए
+          ),
+        ],
+      ),
+      body: ListView.builder(
+        itemCount: posts.length,
+        itemBuilder: (context, index) {
+          final post = posts[index];
+          return PostWidget(post: post);
+        },
+      ),
+    );
+  }
+}
+
+class PostWidget extends StatefulWidget {
+  final Map<String, String> post;
+  const PostWidget({super.key, required this.post});
+
+  @override
+  State<PostWidget> createState() => _PostWidgetState();
+}
+
+class _PostWidgetState extends State<PostWidget> {
+  bool isLiked = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 1. Header: User Profile & Name
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundImage: NetworkImage(widget.post['userImage']!),
+                radius: 18,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                widget.post['username']!,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              const Icon(Icons.more_vert),
+            ],
+          ),
+        ),
+
+        // 2. Post Image
+        Image.network(
+          widget.post['postImage']!,
+          width: double.infinity,
+          height: 350,
+          fit: BoxFit.cover,
+        ),
+
+        // 3. Action Buttons (Like, Comment, Share)
+        Row(
+          children: [
+            IconButton(
+              icon: Icon(
+                isLiked ? Icons.favorite : Icons.favorite_border,
+                color: isLiked ? Colors.red : Colors.white,
+              ),
+              onPressed: () {
+                setState(() {
+                  isLiked = !isLiked;
+                });
+              },
+            ),
+            IconButton(
+              icon: const Icon(Icons.comment_outlined),
+              onPressed: () {},
+            ),
+            IconButton(
+              icon: const Icon(Icons.send_outlined),
+              onPressed: () {},
+            ),
+            const Spacer(),
+            IconButton(
+              icon: const Icon(Icons.bookmark_border),
+              onPressed: () {},
+            ),
+          ],
+        ),
+
+        // 4. Caption
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: RichText(
+            text: TextSpan(
+              style: const TextStyle(color: Colors.white),
+              children: [
+                TextSpan(
+                  text: '${widget.post['username']} ',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                TextSpan(text: widget.post['caption']),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+      ],
+    );
+  }
+}
